@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AGROGLASS</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --bg: #0F1117;
+  --bg2: #181B24;
+  --bg3: #1E222E;
+  --card: #232736;
+  --border: rgba(255,255,255,0.07);
+  --accent: #4F8EF7;
+  --accent2: #38D9A9;
+  --accent3: #F7B731;
+  --red: #FC5C7D;
+  --text: #F0F2F8;
+  --text2: #8B91A7;
+  --text3: #555C75;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --font-head: 'Unbounded', sans-serif;
+  --font: 'Inter', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+body.tg { background: var(--tg-theme-bg-color, var(--bg)); }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+  z-index: 100;
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 6px 0; cursor: pointer; border: none; background: none; color: var(--text3);
+  font-family: var(--font); font-size: 10px; font-weight: 500; transition: color 0.2s;
+}
+.nav-btn i { font-size: 18px; }
+.nav-btn.active { color: var(--accent); }
+.nav-btn.active i { filter: drop-shadow(0 0 6px rgba(79,142,247,0.6)); }
+
+/* PAGES */
+.page { display: none; padding: 16px 16px 90px; animation: fadeIn 0.2s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* PAGE HEADER */
+.page-header { margin-bottom: 18px; }
+.page-header h1 { font-family: var(--font-head); font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+.page-header p { font-size: 12px; color: var(--text2); margin-top: 3px; }
+
+/* METRIC CARDS */
+.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.metric { background: var(--card); border-radius: var(--radius); padding: 14px; border: 1px solid var(--border); }
+.metric.wide { grid-column: span 2; }
+.metric .m-label { font-size: 11px; color: var(--text2); margin-bottom: 6px; }
+.metric .m-val { font-size: 20px; font-weight: 600; }
+.metric .m-val.green { color: var(--accent2); }
+.metric .m-val.blue { color: var(--accent); }
+.metric .m-val.amber { color: var(--accent3); }
+.metric .m-val.red { color: var(--red); }
+.metric .m-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+/* SECTION */
+.section-title { font-family: var(--font-head); font-size: 13px; font-weight: 600; margin-bottom: 12px; color: var(--text2); letter-spacing: 0.3px; text-transform: uppercase; }
+
+/* CARDS */
+.card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; margin-bottom: 10px; }
+.card-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid var(--border); }
+.card-row:last-child { border-bottom: none; }
+.card-row .cr-left .cr-title { font-size: 13px; font-weight: 500; }
+.card-row .cr-left .cr-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.card-row .cr-right { text-align: right; }
+.card-row .cr-right .cr-val { font-size: 14px; font-weight: 600; }
+.card-row .cr-right .cr-sub2 { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+/* BADGE */
+.badge { font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 20px; display: inline-block; }
+.badge.green { background: rgba(56,217,169,0.15); color: var(--accent2); }
+.badge.blue { background: rgba(79,142,247,0.15); color: var(--accent); }
+.badge.amber { background: rgba(247,183,49,0.15); color: var(--accent3); }
+.badge.red { background: rgba(252,92,125,0.15); color: var(--red); }
+.badge.purple { background: rgba(180,142,247,0.15); color: #B48EF7; }
+
+/* CURRENCY PAGE */
+.rate-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 16px; margin-bottom: 12px; }
+.rate-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.rate-flag { font-size: 26px; }
+.rate-name { font-size: 14px; font-weight: 600; }
+.rate-code { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.rate-input-row { display: flex; align-items: center; gap: 10px; }
+.rate-input-label { font-size: 12px; color: var(--text2); flex-shrink: 0; }
+.rate-input { flex: 1; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: var(--font); font-size: 18px; font-weight: 600; padding: 10px 14px; text-align: right; width: 100%; -moz-appearance: textfield; }
+.rate-input::-webkit-outer-spin-button, .rate-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.rate-input:focus { outline: none; border-color: var(--accent); }
+.rate-diff { margin-top: 8px; font-size: 11px; color: var(--text3); }
+.rate-diff span.up { color: var(--red); }
+.rate-diff span.dn { color: var(--accent2); }
+
+/* CONVERTER */
+.conv-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 16px; margin-bottom: 12px; }
+.conv-title { font-size: 13px; font-weight: 600; margin-bottom: 14px; color: var(--text2); }
+.conv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-label { font-size: 11px; color: var(--text2); font-weight: 500; }
+.form-input { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: var(--font); font-size: 14px; font-weight: 500; padding: 10px 12px; width: 100%; -moz-appearance: textfield; }
+.form-input::-webkit-outer-spin-button, .form-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.form-input:focus { outline: none; border-color: var(--accent); }
+.form-select { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: var(--font); font-size: 13px; padding: 10px 12px; width: 100%; }
+.form-select:focus { outline: none; border-color: var(--accent); }
+.result-box { background: var(--bg); border-radius: var(--radius-sm); padding: 14px; text-align: center; margin-top: 4px; }
+.result-main { font-family: var(--font-head); font-size: 24px; font-weight: 700; color: var(--accent); }
+.result-hint { font-size: 11px; color: var(--text3); margin-top: 5px; }
+.result-bank { font-size: 12px; color: var(--text2); margin-top: 4px; }
+.result-diff { font-size: 11px; margin-top: 3px; }
+.result-diff.up { color: var(--red); }
+.result-diff.dn { color: var(--accent2); }
+
+/* WAREHOUSE */
+.wh-item { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 14px 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+.wh-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.wh-icon.blue { background: rgba(79,142,247,0.15); color: var(--accent); }
+.wh-icon.amber { background: rgba(247,183,49,0.15); color: var(--accent3); }
+.wh-icon.green { background: rgba(56,217,169,0.15); color: var(--accent2); }
+.wh-icon.purple { background: rgba(180,142,247,0.15); color: #B48EF7; }
+.wh-icon.red { background: rgba(252,92,125,0.15); color: var(--red); }
+.wh-info { flex: 1; min-width: 0; }
+.wh-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wh-model { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.wh-right { text-align: right; flex-shrink: 0; }
+.wh-qty { font-size: 16px; font-weight: 700; }
+.wh-price { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.wh-del { background: none; border: none; color: var(--text3); padding: 4px; cursor: pointer; margin-left: 4px; font-size: 14px; }
+.wh-del:active { color: var(--red); }
+
+/* ADD FORM */
+.add-btn { width: 100%; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); font-family: var(--font-head); font-size: 13px; font-weight: 700; padding: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 14px; letter-spacing: 0.3px; transition: opacity 0.15s; }
+.add-btn:active { opacity: 0.8; }
+.add-btn.green { background: var(--accent2); color: #0a2e24; }
+.add-form-wrap { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 16px; margin-bottom: 14px; display: none; }
+.add-form-wrap.open { display: block; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.form-row.single { grid-template-columns: 1fr; }
+.save-btn { width: 100%; background: var(--accent2); color: #0a2e24; border: none; border-radius: var(--radius-sm); font-family: var(--font); font-size: 14px; font-weight: 700; padding: 12px; cursor: pointer; margin-top: 6px; transition: opacity 0.15s; }
+.save-btn:active { opacity: 0.8; }
+.cancel-btn { width: 100%; background: var(--bg3); color: var(--text2); border: none; border-radius: var(--radius-sm); font-family: var(--font); font-size: 13px; font-weight: 500; padding: 10px; cursor: pointer; margin-top: 6px; }
+
+/* SALES TABLE */
+.sales-item { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 14px 16px; margin-bottom: 8px; }
+.sales-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.sales-model { font-size: 12px; color: var(--text2); }
+.sales-glass { font-size: 13px; font-weight: 600; }
+.sales-bottom { display: flex; align-items: center; justify-content: space-between; }
+.sales-date { font-size: 11px; color: var(--text3); }
+.sales-amount { font-size: 16px; font-weight: 700; color: var(--accent2); }
+.sales-uzs { font-size: 11px; color: var(--text2); }
+.month-header { font-family: var(--font-head); font-size: 11px; font-weight: 600; color: var(--text3); letter-spacing: 0.5px; text-transform: uppercase; margin: 14px 0 8px; }
+
+/* PARTNERS */
+.partner-wrap { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; margin-bottom: 12px; }
+.partner-top { padding: 16px; border-bottom: 1px solid var(--border); }
+.partner-avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(79,142,247,0.15); display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--accent); }
+.partner-header-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.partner-name-text { font-size: 14px; font-weight: 600; }
+.partner-since { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.split-bar { height: 8px; border-radius: 4px; overflow: hidden; display: flex; margin-bottom: 8px; }
+.split-bar div { flex: 1; }
+.split-labels { display: flex; justify-content: space-between; font-size: 11px; }
+
+/* PURCHASE */
+.purchase-item { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 14px 16px; margin-bottom: 8px; }
+.purchase-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.purchase-glass { font-size: 13px; font-weight: 600; }
+.purchase-model { font-size: 11px; color: var(--text2); }
+.purchase-bottom { display: flex; align-items: center; justify-content: space-between; }
+.purchase-date { font-size: 11px; color: var(--text3); }
+.purchase-qty { font-size: 15px; font-weight: 700; color: var(--accent); }
+
+/* SEARCH */
+.search-wrap { position: relative; margin-bottom: 14px; }
+.search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px; }
+.search-input { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: var(--font); font-size: 13px; padding: 10px 12px 10px 36px; }
+.search-input:focus { outline: none; border-color: var(--accent); }
+
+/* LOGO HEADER */
+.app-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 0; }
+.app-logo { font-family: var(--font-head); font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; }
+.app-logo span { color: var(--accent); }
+.app-tagline { font-size: 10px; color: var(--text3); margin-top: 1px; }
+
+/* EMPTY */
+.empty { text-align: center; padding: 40px 20px; color: var(--text3); }
+.empty i { font-size: 36px; display: block; margin-bottom: 10px; opacity: 0.4; }
+.empty p { font-size: 13px; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 0; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div>
+    <div class="app-logo">AGRO<span>GLASS</span></div>
+    <div class="app-tagline">Стекло для спецтехники · Узбекистан</div>
+  </div>
+  <div id="header-badge" class="badge green">● Активен</div>
+</div>
+
+<!-- PAGES -->
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page active">
+  <div class="page-header" style="margin-top:14px">
+    <h1>Дашборд</h1>
+    <p>Обзор бизнеса</p>
+  </div>
+  <div class="metrics">
+    <div class="metric wide">
+      <div class="m-label">💰 Общая выручка</div>
+      <div class="m-val green">3 800 $</div>
+      <div class="m-sub">≈ 47 500 000 сўм · 10 сделок</div>
+    </div>
+    <div class="metric">
+      <div class="m-label">📦 Закуплено</div>
+      <div class="m-val blue">13 шт</div>
+      <div class="m-sub">1 партия</div>
+    </div>
+    <div class="metric">
+      <div class="m-label">✅ Продано</div>
+      <div class="m-val green">11 шт</div>
+      <div class="m-sub">остаток 2 шт</div>
+    </div>
+    <div class="metric">
+      <div class="m-label">🏪 На складе</div>
+      <div class="m-val amber">2 шт</div>
+      <div class="m-sub">2 позиции</div>
+    </div>
+    <div class="metric">
+      <div class="m-label">📅 Последняя сделка</div>
+      <div class="m-val blue" style="font-size:15px">04.05.2026</div>
+      <div class="m-sub">Переднее стекло 700$</div>
+    </div>
+  </div>
+
+  <div class="section-title">Последние продажи</div>
+  <div class="card">
+    <div class="card-row">
+      <div class="cr-left"><div class="cr-title">Переднее стекло</div><div class="cr-sub">NH TD 60-70 · 04.05.2026</div></div>
+      <div class="cr-right"><div class="cr-val" style="color:var(--accent2)">700 $</div><div class="cr-sub2"><span class="badge green">Оплачен</span></div></div>
+    </div>
+    <div class="card-row">
+      <div class="cr-left"><div class="cr-title">Заднее стекло</div><div class="cr-sub">NH TD 60-70 · 24.03.2026</div></div>
+      <div class="cr-right"><div class="cr-val" style="color:var(--accent2)">200 $</div><div class="cr-sub2"><span class="badge green">Оплачен</span></div></div>
+    </div>
+    <div class="card-row">
+      <div class="cr-left"><div class="cr-title">Правая дверь</div><div class="cr-sub">NH TD 60-70 · 15.03.2026</div></div>
+      <div class="cr-right"><div class="cr-val" style="color:var(--accent2)">400 $</div><div class="cr-sub2"><span class="badge green">Оплачен</span></div></div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:16px">Склад — остатки</div>
+  <div class="card">
+    <div class="card-row">
+      <div class="cr-left"><div class="cr-title">Лобовое стекло</div><div class="cr-sub">NEW HOLLAND TD 60-70</div></div>
+      <div class="cr-right"><div class="cr-val">1 шт</div><div class="cr-sub2"><span class="badge amber">Мало</span></div></div>
+    </div>
+    <div class="card-row">
+      <div class="cr-left"><div class="cr-title">Левая дверь</div><div class="cr-sub">NEW HOLLAND TD 60-70</div></div>
+      <div class="cr-right"><div class="cr-val">1 шт</div><div class="cr-sub2"><span class="badge amber">Мало</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CURRENCY -->
+<div id="page-currency" class="page">
+  <div class="page-header" style="margin-top:14px">
+    <h1>Курс валют</h1>
+    <p>Введите курс у менялы</p>
+  </div>
+
+  <div class="rate-card">
+    <div class="rate-header">
+      <div class="rate-flag">🇺🇸</div>
+      <div><div class="rate-name">Доллар США</div><div class="rate-code">USD → UZS</div></div>
+    </div>
+    <div class="rate-input-row">
+      <div class="rate-input-label">1 $ =</div>
+      <input type="number" class="rate-input" id="r-usd" value="12500" oninput="updateRates()">
+      <div class="rate-input-label">сўм</div>
+    </div>
+    <div class="rate-diff" id="diff-usd">ЦБ: 12 115 · разница: <span class="up">+385 сўм</span></div>
+  </div>
+
+  <div class="rate-card">
+    <div class="rate-header">
+      <div class="rate-flag">🇨🇳</div>
+      <div><div class="rate-name">Китайский юань</div><div class="rate-code">CNY → UZS</div></div>
+    </div>
+    <div class="rate-input-row">
+      <div class="rate-input-label">1 ¥ =</div>
+      <input type="number" class="rate-input" id="r-cny" value="1700" oninput="updateRates()">
+      <div class="rate-input-label">сўм</div>
+    </div>
+    <div class="rate-diff" id="diff-cny">ЦБ: 1 681 · разница: <span class="up">+19 сўм</span></div>
+  </div>
+
+  <div class="conv-card">
+    <div class="conv-title">🔄 Конвертер</div>
+    <div class="conv-row">
+      <div class="form-group"><div class="form-label">Сумма</div><input type="number" class="form-input" id="c-amount" value="1000" oninput="convert()"></div>
+      <div class="form-group"><div class="form-label">Направление</div>
+        <select class="form-select" id="c-pair" onchange="convert()">
+          <option value="usd_uzs">USD → сум</option>
+          <option value="uzs_usd">сум → USD</option>
+          <option value="cny_uzs">CNY → сум</option>
+          <option value="uzs_cny">сум → CNY</option>
+          <option value="usd_cny">USD → CNY</option>
+          <option value="cny_usd">CNY → USD</option>
+        </select>
+      </div>
+    </div>
+    <div class="result-box">
+      <div class="result-main" id="res-val">12 500 000 сўм</div>
+      <div class="result-hint" id="res-hint">1 USD = 12 500 UZS · курс менялы</div>
+      <div class="result-bank" id="res-bank">По ЦБ: 12 115 000 сўм</div>
+      <div class="result-diff" id="res-diff"></div>
+    </div>
+  </div>
+</div>
+
+<!-- WAREHOUSE -->
+<div id="page-warehouse" class="page">
+  <div class="page-header" style="margin-top:14px">
+    <h1>Склад</h1>
+    <p>Ассортимент</p>
+  </div>
+
+  <button class="add-btn" onclick="toggleWHForm()"><i class="fas fa-plus"></i> Добавить позицию</button>
+
+  <div class="add-form-wrap" id="wh-form">
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Марка</div><input class="form-input" id="f-brand" placeholder="John Deere..."></div>
+      <div class="form-group"><div class="form-label">Модель</div><input class="form-input" id="f-model" placeholder="8R, 320D..."></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Тип техники</div>
+        <select class="form-select" id="f-tech"><option>Трактор</option><option>Комбайн</option><option>Экскаватор</option><option>Бульдозер</option><option>Другое</option></select>
+      </div>
+      <div class="form-group"><div class="form-label">Тип стекла</div>
+        <select class="form-select" id="f-glass"><option>Лобовое стекло</option><option>Заднее стекло</option><option>Переднее стекло</option><option>Левая дверь</option><option>Правая дверь</option><option>Боковое (левое)</option><option>Боковое (правое)</option><option>Люк / крыша</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Кол-во (шт)</div><input type="number" class="form-input" id="f-qty" placeholder="0"></div>
+      <div class="form-group"><div class="form-label">Цена закупа ($)</div><input type="number" class="form-input" id="f-price" placeholder="0"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">Страна</div>
+        <select class="form-select" id="f-country"><option>Китай</option><option>Германия</option><option>США</option><option>Турция</option><option>Другое</option></select>
+      </div>
+      <div class="form-group"><div class="form-label">Год поставки</div><input class="form-input" id="f-year" placeholder="2026"></div>
+    </div>
+    <button class="save-btn" onclick="addWHItem()">✓ Добавить на склад</button>
+    <button class="cancel-btn" onclick="toggleWHForm()">Отмена</button>
+  </div>
+
+  <div class="search-wrap"><i class="fas fa-search"></i><input class="search-input" id="wh-search" placeholder="Поиск..." oninput="renderWH()"></div>
+  <div id="wh-list"></div>
+</div>
+
+<!-- SALES -->
+<div id="page-sales" class="page">
+  <div class="page-header" style="margin-top:14px">
+    <h1>Продажи</h1>
+    <p>NEW HOLLAND TD 60-70</p>
+  </div>
+  <div class="metrics">
+    <div class="metric"><div class="m-label">Выручка</div><div class="m-val green">3 800 $</div><div class="m-sub">10 сделок</div></div>
+    <div class="metric"><div class="m-label">В сумах</div><div class="m-val blue" style="font-size:15px">47.5 млн</div><div class="m-sub">сўм</div></div>
+  </div>
+  <div id="sales-list"></div>
+</div>
+
+<!-- PARTNERS -->
+<div id="page-partners" class="page">
+  <div class="page-header" style="margin-top:14px">
+    <h1>Партнёрства</h1>
+    <p>50/50</p>
+  </div>
+
+  <div class="metrics">
+    <div class="metric"><div class="m-label">Оборот</div><div class="m-val blue">25 900 000 сўм</div></div>
+    <div class="metric"><div class="m-label">Ваша доля</div><div class="m-val green">12 950 000 сўм</div></div>
+  </div>
+
+  <div class="partner-wrap">
+    <div class="partner-top">
+      <div class="partner-header-row">
+        <div class="partner-avatar">ХА</div>
+        <div>
+          <div class="partner-name-text">Хамидулла</div>
+          <div class="partner-since">МЧЖ "АгроТех" · с 01.01.2026</div>
+        </div>
+        <span class="badge green" style="margin-left:auto">Активно</span>
+      </div>
+      <div class="split-bar">
+        <div style="background:var(--accent)"></div>
+        <div style="background:var(--accent2)"></div>
+      </div>
+      <div class="split-labels">
+        <span style="color:var(--accent)">Вы — 50%</span>
+        <span style="color:var(--accent2)">Хамидулла — 50%</span>
+      </div>
+    </div>
+    <div class="card-row">
+      <div class="cr-left"><div class="cr-title">John Deere 8R × 5</div><div class="cr-sub">Прибыль: 3 151 000 сўм</div></div>
+      <div class="cr-right"><div class="cr-val" style="color:var(--accent2)">1 576 000 сўм</div><div class="cr-sub2"><span class="badge green">Закрыта</span></div></div>
+    </div>
+    <div class="card-row">
+      <div class="cr-left"><div class="cr-title">CLAAS Lexion × 3</div><div class="cr-sub">Прибыль: 1 454 000 сўм</div></div>
+      <div class="cr-right"><div class="cr-val" style="color:var(--accent3)">727 000 сўм</div><div class="cr-sub2"><span class="badge amber">В процессе</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="showPage('dashboard',this)"><i class="fas fa-chart-pie"></i>Главная</button>
+  <button class="nav-btn" onclick="showPage('currency',this)"><i class="fas fa-dollar-sign"></i>Курс</button>
+  <button class="nav-btn" onclick="showPage('warehouse',this)"><i class="fas fa-boxes"></i>Склад</button>
+  <button class="nav-btn" onclick="showPage('sales',this)"><i class="fas fa-receipt"></i>Продажи</button>
+  <button class="nav-btn" onclick="showPage('partners',this)"><i class="fas fa-handshake"></i>Партнёры</button>
+</nav>
+
+<script>
+// Telegram WebApp init
+if (window.Telegram && window.Telegram.WebApp) {
+  const tg = window.Telegram.WebApp;
+  tg.ready();
+  tg.expand();
+  document.body.classList.add('tg');
+}
+
+// CURRENCY
+const BANK = { usd: 12115, cny: 1681 };
+
+function getRates() {
+  return {
+    usd: parseFloat(document.getElementById('r-usd').value) || BANK.usd,
+    cny: parseFloat(document.getElementById('r-cny').value) || BANK.cny,
+  };
+}
+
+function updateRates() {
+  const R = getRates();
+  const du = R.usd - BANK.usd;
+  const dc = R.cny - BANK.cny;
+  const fmt = (d) => {
+    const sign = d >= 0 ? '+' : '';
+    const cls = d > 0 ? 'up' : d < 0 ? 'dn' : '';
+    return `ЦБ: ${BANK.usd.toLocaleString('ru')} · разница: <span class="${cls}">${sign}${d.toLocaleString('ru')} сўм</span>`;
+  };
+  const fmtC = (d) => {
+    const sign = d >= 0 ? '+' : '';
+    const cls = d > 0 ? 'up' : d < 0 ? 'dn' : '';
+    return `ЦБ: ${BANK.cny.toLocaleString('ru')} · разница: <span class="${cls}">${sign}${d.toLocaleString('ru')} сўм</span>`;
+  };
+  document.getElementById('diff-usd').innerHTML = fmt(du);
+  document.getElementById('diff-cny').innerHTML = fmtC(dc);
+  convert();
+}
+
+function convert() {
+  const R = getRates();
+  const amt = parseFloat(document.getElementById('c-amount').value) || 0;
+  const pair = document.getElementById('c-pair').value;
+  let res = 0, bankRes = 0, hint = '';
+  const units = { usd_uzs:'сўм', uzs_usd:'$', cny_uzs:'сўм', uzs_cny:'¥', usd_cny:'¥', cny_usd:'$' };
+  if (pair==='usd_uzs') { res=amt*R.usd; bankRes=amt*BANK.usd; hint=`1 USD = ${R.usd.toLocaleString('ru')} UZS`; }
+  else if (pair==='uzs_usd') { res=amt/R.usd; bankRes=amt/BANK.usd; hint=`${R.usd.toLocaleString('ru')} UZS = 1 USD`; }
+  else if (pair==='cny_uzs') { res=amt*R.cny; bankRes=amt*BANK.cny; hint=`1 CNY = ${R.cny.toLocaleString('ru')} UZS`; }
+  else if (pair==='uzs_cny') { res=amt/R.cny; bankRes=amt/BANK.cny; hint=`${R.cny.toLocaleString('ru')} UZS = 1 CNY`; }
+  else if (pair==='usd_cny') { res=amt*(R.usd/R.cny); bankRes=amt*(BANK.usd/BANK.cny); hint=`1 USD = ${(R.usd/R.cny).toFixed(2)} CNY`; }
+  else if (pair==='cny_usd') { res=amt*(R.cny/R.usd); bankRes=amt*(BANK.cny/BANK.usd); hint=`1 CNY = ${(R.cny/R.usd).toFixed(4)} USD`; }
+  const fmt = v => v >= 1 ? v.toLocaleString('ru', {maximumFractionDigits:0}) : v.toFixed(4);
+  document.getElementById('res-val').textContent = fmt(res) + ' ' + units[pair];
+  document.getElementById('res-hint').textContent = hint + ' · курс менялы';
+  document.getElementById('res-bank').textContent = 'По ЦБ: ' + fmt(bankRes) + ' ' + units[pair];
+  const diff = res - bankRes;
+  const diffEl = document.getElementById('res-diff');
+  if (Math.abs(diff) < 0.001) { diffEl.textContent=''; return; }
+  const sign = diff > 0 ? '+' : '';
+  diffEl.textContent = `Разница: ${sign}${fmt(diff)} ${units[pair]}`;
+  diffEl.className = 'result-diff ' + (diff > 0 ? 'up' : 'dn');
+}
+
+// WAREHOUSE
+const GLASS_ICONS = {
+  'Лобовое стекло': {icon:'fa-car-front', cls:'blue'},
+  'Переднее стекло': {icon:'fa-car-front', cls:'blue'},
+  'Заднее стекло': {icon:'fa-car-rear', cls:'amber'},
+  'Левая дверь': {icon:'fa-door-open', cls:'purple'},
+  'Правая дверь': {icon:'fa-door-open', cls:'green'},
+  'Боковое (левое)': {icon:'fa-window-maximize', cls:'purple'},
+  'Боковое (правое)': {icon:'fa-window-maximize', cls:'green'},
+  'Люк / крыша': {icon:'fa-sun', cls:'amber'},
+};
+
+let whItems = [
+  {id:1, brand:'NEW HOLLAND', model:'TD 60-70', tech:'Трактор', glass:'Лобовое стекло', qty:1, price:700, country:'Китай'},
+  {id:2, brand:'NEW HOLLAND', model:'TD 60-70', tech:'Трактор', glass:'Левая дверь', qty:1, price:400, country:'Китай'},
+];
+let whNextId = 3;
+
+function getStatusBadge(qty) {
+  if (qty <= 0) return '<span class="badge red">Нет</span>';
+  if (qty <= 2) return '<span class="badge amber">Мало</span>';
+  return '<span class="badge green">В наличии</span>';
+}
+
+function renderWH() {
+  const q = (document.getElementById('wh-search').value || '').toLowerCase();
+  const list = document.getElementById('wh-list');
+  const filtered = whItems.filter(i => (i.brand+' '+i.model+' '+i.glass).toLowerCase().includes(q));
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty"><i class="fas fa-boxes"></i><p>Позиций нет — добавьте первую</p></div>';
+    return;
+  }
+  list.innerHTML = filtered.map(item => {
+    const g = GLASS_ICONS[item.glass] || {icon:'fa-window-maximize', cls:'blue'};
+    return `<div class="wh-item">
+      <div class="wh-icon ${g.cls}"><i class="fas ${g.icon}"></i></div>
+      <div class="wh-info">
+        <div class="wh-name">${item.glass}</div>
+        <div class="wh-model">${item.brand} ${item.model} · ${item.tech}</div>
+        <div class="wh-model" style="margin-top:3px">${item.country} ${item.price ? '· '+item.price+' $' : ''}</div>
+      </div>
+      <div class="wh-right">
+        <div class="wh-qty" style="color:${item.qty<=0?'var(--red)':item.qty<=2?'var(--accent3)':'var(--accent2)'}">${item.qty} шт</div>
+        <div style="margin-top:4px">${getStatusBadge(item.qty)}</div>
+      </div>
+      <button class="wh-del" onclick="delWH(${item.id})"><i class="fas fa-trash"></i></button>
+    </div>`;
+  }).join('');
+}
+
+function toggleWHForm() {
+  const f = document.getElementById('wh-form');
+  f.classList.toggle('open');
+  if (f.classList.contains('open')) document.getElementById('f-brand').focus();
+}
+
+function addWHItem() {
+  const brand = document.getElementById('f-brand').value.trim();
+  const model = document.getElementById('f-model').value.trim();
+  const qty = parseInt(document.getElementById('f-qty').value) || 0;
+  if (!brand || !model || qty <= 0) { alert('Заполните марку, модель и количество'); return; }
+  whItems.push({
+    id: whNextId++, brand: brand.toUpperCase(), model,
+    tech: document.getElementById('f-tech').value,
+    glass: document.getElementById('f-glass').value,
+    qty, price: parseFloat(document.getElementById('f-price').value) || 0,
+    country: document.getElementById('f-country').value,
+  });
+  ['f-brand','f-model','f-qty','f-price','f-year'].forEach(id => document.getElementById(id).value = '');
+  renderWH();
+  toggleWHForm();
+}
+
+function delWH(id) {
+  if (!confirm('Удалить позицию?')) return;
+  whItems = whItems.filter(i => i.id !== id);
+  renderWH();
+}
+
+// SALES
+const salesData = [
+  {date:'19.01.2026', glass:'Левая дверь', qty:1, usd:400, month:'Январь 2026'},
+  {date:'22.01.2026', glass:'Заднее стекло', qty:1, usd:200, month:'Январь 2026'},
+  {date:'02.02.2026', glass:'Заднее стекло', qty:1, usd:200, month:'Февраль 2026'},
+  {date:'03.02.2026', glass:'Левая дверь', qty:2, usd:800, month:'Февраль 2026'},
+  {date:'06.02.2026', glass:'Переднее стекло', qty:1, usd:700, month:'Февраль 2026'},
+  {date:'06.02.2026', glass:'Заднее стекло', qty:1, usd:200, month:'Февраль 2026'},
+  {date:'12.03.2026', glass:'Заднее стекло', qty:1, usd:200, month:'Март 2026'},
+  {date:'15.03.2026', glass:'Правая дверь', qty:1, usd:400, month:'Март 2026'},
+  {date:'24.03.2026', glass:'Заднее стекло', qty:1, usd:200, month:'Март 2026'},
+  {date:'04.05.2026', glass:'Переднее стекло', qty:1, usd:700, month:'Май 2026'},
+];
+const GLASS_BADGE = {'Левая дверь':'purple','Правая дверь':'green','Заднее стекло':'amber','Переднее стекло':'blue','Лобовое стекло':'blue'};
+function renderSales() {
+  const list = document.getElementById('sales-list');
+  let lastMonth = '';
+  list.innerHTML = salesData.map((s,i) => {
+    let monthHeader = '';
+    if (s.month !== lastMonth) { lastMonth = s.month; monthHeader = `<div class="month-header">${s.month}</div>`; }
+    const uzs = (s.usd * 12115).toLocaleString('ru');
+    const bc = GLASS_BADGE[s.glass] || 'blue';
+    return `${monthHeader}<div class="sales-item">
+      <div class="sales-top">
+        <span class="badge ${bc}">${s.glass}</span>
+        <span class="badge green">Оплачен</span>
+      </div>
+      <div class="sales-model" style="margin-bottom:6px">NEW HOLLAND TD 60-70 · ${s.qty} шт</div>
+      <div class="sales-bottom">
+        <div class="sales-date">${s.date}</div>
+        <div>
+          <div class="sales-amount">${s.usd} $</div>
+          <div class="sales-uzs">≈ ${uzs} сўм</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// NAV
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+}
+
+// INIT
+renderWH();
+renderSales();
+updateRates();
+convert();
+</script>
+</body>
+</html>
